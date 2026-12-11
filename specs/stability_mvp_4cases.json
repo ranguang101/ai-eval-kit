@@ -1,0 +1,244 @@
+{
+  "schema_version": "1.0",
+  "spec_id": "stability-mvp-4cases",
+  "spec_version": "1.0.0",
+  "target": {
+    "target_id": "android-gerrit-stability-review",
+    "target_revision": "d2c49f061ef1313fc5c8ea6d942918e8b5c5dca1",
+    "adapter": "stability_replay"
+  },
+  "cases": {
+    "case-1": {
+      "input": {
+        "path": "tests/fixtures/public_cases/androidx_transition/variant_positive_SoloSharedTransitionController.kt",
+        "sha256": "e8551713ce995344c5807beceeaefba7198a292b8f3cbfbfb9786edfefb71ee5"
+      },
+      "adapter_options": {
+        "sample_id": "OSS-ANDROIDX-SHARED-TRANSITION-001-VARIANT-POS",
+        "side": "new_execution",
+        "capture": "full"
+      },
+      "facts": {
+        "candidate_expected": true
+      },
+      "checks": [
+        {
+          "check_id": "source-integrity",
+          "tier": "must_have",
+          "dimension": "D1",
+          "kind": "source_integrity"
+        },
+        {
+          "check_id": "candidate-coverage",
+          "tier": "must_have",
+          "dimension": "D1",
+          "kind": "coverage",
+          "required_coverage": "full"
+        },
+        {
+          "check_id": "target-candidate",
+          "tier": "must_have",
+          "dimension": "D4",
+          "kind": "candidate_presence",
+          "match": {
+            "rule_id": "CR-1",
+            "path": "fragment/custom/SoloSharedTransitionController.kt",
+            "line": 35,
+            "source_contains": "TransitionEffect("
+          },
+          "present": true
+        },
+        {
+          "check_id": "positive-reference",
+          "tier": "must_have",
+          "dimension": "D4",
+          "kind": "source_alignment",
+          "match": {
+            "rule_id": "CR-1",
+            "path": "fragment/custom/SoloSharedTransitionController.kt",
+            "line": 35,
+            "source_contains": "TransitionEffect("
+          },
+          "applicability": {
+            "fact": "candidate_expected",
+            "equals": true
+          }
+        }
+      ]
+    },
+    "case-2": {
+      "input": {
+        "path": "tests/fixtures/public_cases/androidx_transition/guarded_negative_SoloSharedTransitionController.kt",
+        "sha256": "9221a755e6c43043f0a4398e9beec30cd218a55dd2da669499905db4c42f1004"
+      },
+      "adapter_options": {
+        "sample_id": "OSS-ANDROIDX-SHARED-TRANSITION-001-GUARDED-NEG",
+        "side": "new_execution",
+        "capture": "full"
+      },
+      "facts": {
+        "candidate_expected": false
+      },
+      "checks": [
+        {
+          "check_id": "source-integrity",
+          "tier": "must_have",
+          "dimension": "D1",
+          "kind": "source_integrity"
+        },
+        {
+          "check_id": "candidate-coverage",
+          "tier": "must_have",
+          "dimension": "D1",
+          "kind": "coverage",
+          "required_coverage": "full"
+        },
+        {
+          "check_id": "target-candidate",
+          "tier": "must_have",
+          "dimension": "D4",
+          "kind": "candidate_presence",
+          "match": {
+            "rule_id": "CR-1",
+            "path": "fragment/custom/SoloSharedTransitionController.kt",
+            "line": 43,
+            "source_contains": "TransitionEffect("
+          },
+          "present": false
+        },
+        {
+          "check_id": "positive-reference",
+          "tier": "must_have",
+          "dimension": "D4",
+          "kind": "source_alignment",
+          "match": {
+            "rule_id": "CR-1",
+            "path": "fragment/custom/SoloSharedTransitionController.kt",
+            "line": 43,
+            "source_contains": "TransitionEffect("
+          },
+          "applicability": {
+            "fact": "candidate_expected",
+            "equals": true
+          }
+        }
+      ]
+    },
+    "case-3": {
+      "input": {
+        "path": "tests/fixtures/public_cases/androidx_transition/variant_positive_SoloSharedTransitionController.kt",
+        "sha256": "e8551713ce995344c5807beceeaefba7198a292b8f3cbfbfb9786edfefb71ee5"
+      },
+      "adapter_options": {
+        "sample_id": "OSS-ANDROIDX-SHARED-TRANSITION-001-VARIANT-POS",
+        "side": "old_execution",
+        "capture": "full"
+      },
+      "facts": {
+        "candidate_expected": true
+      },
+      "checks": [
+        {
+          "check_id": "source-integrity",
+          "tier": "must_have",
+          "dimension": "D1",
+          "kind": "source_integrity"
+        },
+        {
+          "check_id": "candidate-coverage",
+          "tier": "must_have",
+          "dimension": "D1",
+          "kind": "coverage",
+          "required_coverage": "full"
+        },
+        {
+          "check_id": "target-candidate",
+          "tier": "must_have",
+          "dimension": "D4",
+          "kind": "candidate_presence",
+          "match": {
+            "rule_id": "CR-1",
+            "path": "fragment/custom/SoloSharedTransitionController.kt",
+            "line": 35,
+            "source_contains": "TransitionEffect("
+          },
+          "present": true
+        },
+        {
+          "check_id": "positive-reference",
+          "tier": "must_have",
+          "dimension": "D4",
+          "kind": "source_alignment",
+          "match": {
+            "rule_id": "CR-1",
+            "path": "fragment/custom/SoloSharedTransitionController.kt",
+            "line": 35,
+            "source_contains": "TransitionEffect("
+          },
+          "applicability": {
+            "fact": "candidate_expected",
+            "equals": true
+          }
+        }
+      ]
+    },
+    "case-4": {
+      "input": {
+        "path": "tests/fixtures/public_cases/androidx_transition/variant_positive_SoloSharedTransitionController.kt",
+        "sha256": "e8551713ce995344c5807beceeaefba7198a292b8f3cbfbfb9786edfefb71ee5"
+      },
+      "adapter_options": {
+        "sample_id": "OSS-ANDROIDX-SHARED-TRANSITION-001-VARIANT-POS",
+        "side": "new_execution",
+        "capture": "partial"
+      },
+      "facts": {
+        "candidate_expected": true
+      },
+      "checks": [
+        {
+          "check_id": "source-integrity",
+          "tier": "must_have",
+          "dimension": "D1",
+          "kind": "source_integrity"
+        },
+        {
+          "check_id": "candidate-coverage",
+          "tier": "must_have",
+          "dimension": "D1",
+          "kind": "coverage",
+          "required_coverage": "full"
+        },
+        {
+          "check_id": "target-candidate",
+          "tier": "must_have",
+          "dimension": "D4",
+          "kind": "candidate_presence",
+          "match": {
+            "rule_id": "CR-1",
+            "path": "fragment/custom/SoloSharedTransitionController.kt",
+            "line": 35,
+            "source_contains": "TransitionEffect("
+          },
+          "present": true
+        },
+        {
+          "check_id": "positive-reference",
+          "tier": "must_have",
+          "dimension": "D4",
+          "kind": "source_alignment",
+          "match": {
+            "rule_id": "CR-1",
+            "path": "fragment/custom/SoloSharedTransitionController.kt",
+            "line": 35,
+            "source_contains": "TransitionEffect("
+          },
+          "applicability": {
+            "fact": "candidate_expected",
+            "equals": true
+          }
+        }
+      ]
+    }
+  }
+}

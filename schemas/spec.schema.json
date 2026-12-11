@@ -1,0 +1,382 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "spec_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    },
+    "spec_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "target_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+        },
+        "target_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adapter": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+        }
+      },
+      "required": [
+        "target_id",
+        "target_revision",
+        "adapter"
+      ],
+      "additionalProperties": false
+    },
+    "cases": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "adapter_options": {
+            "type": "object"
+          },
+          "facts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+            },
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "check_id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                    },
+                    "tier": {
+                      "enum": [
+                        "must_have",
+                        "nice_to_have"
+                      ]
+                    },
+                    "dimension": {
+                      "enum": [
+                        "D1",
+                        "D2",
+                        "D3",
+                        "D4"
+                      ]
+                    },
+                    "applicability": {
+                      "type": "object",
+                      "properties": {
+                        "fact": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                        },
+                        "equals": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "fact",
+                        "equals"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "kind": {
+                      "enum": [
+                        "source_integrity"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "tier",
+                    "dimension",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "check_id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                    },
+                    "tier": {
+                      "enum": [
+                        "must_have",
+                        "nice_to_have"
+                      ]
+                    },
+                    "dimension": {
+                      "enum": [
+                        "D1",
+                        "D2",
+                        "D3",
+                        "D4"
+                      ]
+                    },
+                    "applicability": {
+                      "type": "object",
+                      "properties": {
+                        "fact": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                        },
+                        "equals": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "fact",
+                        "equals"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "kind": {
+                      "enum": [
+                        "coverage"
+                      ]
+                    },
+                    "required_coverage": {
+                      "enum": [
+                        "full"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "tier",
+                    "dimension",
+                    "kind",
+                    "required_coverage"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "check_id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                    },
+                    "tier": {
+                      "enum": [
+                        "must_have",
+                        "nice_to_have"
+                      ]
+                    },
+                    "dimension": {
+                      "enum": [
+                        "D1",
+                        "D2",
+                        "D3",
+                        "D4"
+                      ]
+                    },
+                    "applicability": {
+                      "type": "object",
+                      "properties": {
+                        "fact": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                        },
+                        "equals": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "fact",
+                        "equals"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "kind": {
+                      "enum": [
+                        "candidate_presence"
+                      ]
+                    },
+                    "match": {
+                      "type": "object",
+                      "properties": {
+                        "rule_id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "path": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "line": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "source_contains": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "rule_id",
+                        "path",
+                        "line",
+                        "source_contains"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "present": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "tier",
+                    "dimension",
+                    "kind",
+                    "match",
+                    "present"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "check_id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                    },
+                    "tier": {
+                      "enum": [
+                        "must_have",
+                        "nice_to_have"
+                      ]
+                    },
+                    "dimension": {
+                      "enum": [
+                        "D1",
+                        "D2",
+                        "D3",
+                        "D4"
+                      ]
+                    },
+                    "applicability": {
+                      "type": "object",
+                      "properties": {
+                        "fact": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+                        },
+                        "equals": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "fact",
+                        "equals"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "kind": {
+                      "enum": [
+                        "source_alignment"
+                      ]
+                    },
+                    "match": {
+                      "type": "object",
+                      "properties": {
+                        "rule_id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "path": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "line": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "source_contains": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "rule_id",
+                        "path",
+                        "line",
+                        "source_contains"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "tier",
+                    "dimension",
+                    "kind",
+                    "match"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "input",
+          "adapter_options",
+          "facts",
+          "checks"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "spec_id",
+    "spec_version",
+    "target",
+    "cases"
+  ],
+  "additionalProperties": false
+}
