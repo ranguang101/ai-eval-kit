@@ -1,0 +1,24 @@
+# Python & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+
+# Test & coverage caches
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime & isolation scratch dirs
+.construction-runs/
+.evalkit-runs/
+runs/
+.tmp/
+tmp/
