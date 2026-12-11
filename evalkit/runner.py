@@ -9,7 +9,8 @@ from uuid import uuid4
 
 from .adapters import stability_replay
 from .contracts import (
-    ProtocolError, exclusive_path, json_bytes, path_within, publish_json, read_spec, sha256,
+    ProtocolError, exclusive_path, json_bytes, observation_binding_digest, path_within,
+    publish_json, read_spec, run_record_digest, sha256,
 )
 
 ADAPTERS = {"stability_replay": stability_replay}
@@ -151,18 +152,23 @@ def _execute_in_dir(args, spec, spec_digest, case, adapter, root, source, run_di
         target_revision=revision, input_sha256=source_digest, target_exit_code=process.returncode,
     )
 
-    def record(kind, path, collected_from, scope="full"):
-        artifacts.append({
-            "type": kind, "path": path.relative_to(run_dir).as_posix(), "sha256": sha256(path.read_bytes()),
+    def artifact_entry(kind, path, collected_from, scope="full"):
+        return {
+            "type": kind, "path": path.relative_to(run_dir).as_posix(),
             "source": collected_from, "coverage": scope, "run_id": run_id, "input_sha256": source_digest,
+        }
+
+    def record(kind, path, collected_from):
+        artifacts.append({
+            **artifact_entry(kind, path, collected_from), "sha256": sha256(path.read_bytes()),
         })
 
     source_copy = run_dir / "input.utf8"
     source_copy.write_bytes(source_bytes)
     record("source", source_copy, case["input"]["path"])
     observed = run_dir / "observation.json"
-    observed.write_bytes(json_bytes(observation) + b"\n")
-    record("observation", observed, f"{target['adapter']}:collector", coverage)
+    observation_entry = artifact_entry("observation", observed, f"{target['adapter']}:collector", coverage)
+    artifacts.append(observation_entry)
     for name in ("stdout", "stderr"):
         path = control / f"{name}.log"
         path.write_bytes(getattr(process, name))
@@ -183,5 +189,10 @@ def _execute_in_dir(args, spec, spec_digest, case, adapter, root, source, run_di
             "started_at": started_at, "ended_at": ended_at, "duration_ms": duration_ms,
         },
     }
+    observation["run_binding_sha256"] = observation_binding_digest(result)
+    observation_bytes = json_bytes(observation) + b"\n"
+    observed.write_bytes(observation_bytes)
+    observation_entry["sha256"] = sha256(observation_bytes)
+    result["record_sha256"] = run_record_digest(result)
     publish_json(run_dir / "run.json", "run_record", result)
     return result

@@ -14,12 +14,14 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "specs" / "stability_mvp_4cases.json"
 
 
-def cli(command, *args, expected=0):
+def cli(command, *args, expected=0, diagnostic=None):
     result = subprocess.run(
         [sys.executable, "-X", "utf8", "-m", "evalkit", command, *map(str, args)],
         cwd=ROOT, capture_output=True, timeout=120,
     )
     assert result.returncode == expected, result.stderr.decode("utf-8", errors="replace")
+    if diagnostic is not None:
+        assert diagnostic in result.stderr.decode("utf-8", errors="replace")
     assert len(result.stdout.splitlines()) == 1
     return decode_json(result.stdout)
 
@@ -60,6 +62,7 @@ def test_four_samples_native_cli(tmp_path):
             assert run["case_id"] == evaluation["case_id"] == case_id
             assert run["run_id"] == evaluation["run_id"]
             assert run["spec_sha256"] == sha256(SPEC.read_bytes())
+            assert evaluation["run_sha256"] == sha256((directory / "run.json").read_bytes())
             assert run["actors"] == evaluation["actors"]
             roles = {actor["role"]: actor for actor in run["actors"]}
             assert roles["driver"]["host"] == "施工宿主"
@@ -178,6 +181,45 @@ def test_nonzero_target_exit_is_recorded(tmp_path, monkeypatch, capsysbinary):
     assert main(["run", "--spec", str(SPEC), "--case", "case-1", "--run-dir", str(directory)]) == 0
     assert decode_json(capsysbinary.readouterr().out)["target_exit_code"] == 7
     assert evaluate_case(directory)["overall_status"] == "INCONCLUSIVE"
+
+
+@pytest.mark.parametrize("recompute_record_digest", [False, True])
+@pytest.mark.parametrize(("field", "replacement"), [
+    (("actors", 0, "model_identity"), "rewritten-model"),
+    (("actors", 0, "cache_used"), True),
+    (("actors", 2, "session_id"), "rewritten-session"),
+    (("detector", "detector_name"), "rewritten-detector"),
+    (("execution", "duration_ms"), 999999),
+    (("execution_status",), "nonzero_exit"),
+    (("artifacts", 1, "source"), "rewritten-collection-source"),
+])
+def test_run_metadata_tampering(tmp_path, field, replacement, recompute_record_digest):
+    directory = tmp_path / "run"
+    run_case(directory)
+    run_path = directory / "run.json"
+    run = decode_json(run_path.read_bytes())
+    modified = run
+    for key in field[:-1]:
+        modified = modified[key]
+    modified[field[-1]] = replacement
+    if recompute_record_digest:
+        del run["record_sha256"]
+        canonical = json.dumps(run, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+        run["record_sha256"] = sha256(canonical.encode("utf-8"))
+    run_path.write_text(json.dumps(run), encoding="utf-8")
+    diagnostic = "Observation binding digest" if recompute_record_digest else "Run record digest mismatch"
+    evaluate_case(directory, expected=2, diagnostic=diagnostic)
+    assert not (directory / "eval.json").exists()
+
+
+def test_run_digest_ignores_json_formatting(tmp_path):
+    directory = tmp_path / "run"
+    cli("run", "--spec", SPEC, "--case", "case-1", "--run-dir", directory, "--host", "施工宿主")
+    run_path = directory / "run.json"
+    run = decode_json(run_path.read_bytes())
+    run_path.write_text(json.dumps(run, sort_keys=True, indent=2), encoding="utf-8")
+    assert evaluate_case(directory)["overall_status"] == "PASS"
+    assert decode_json((directory / "eval.json").read_bytes())["run_sha256"] == sha256(run_path.read_bytes())
 
 
 def test_no_old_repository_imports():

@@ -47,8 +47,26 @@ def decode_json(data):
     )
 
 
-def json_bytes(data):
-    return json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+def json_bytes(data, *, sort_keys=False):
+    return json.dumps(
+        data, ensure_ascii=False, allow_nan=False, separators=(",", ":"), sort_keys=sort_keys,
+    ).encode("utf-8")
+
+
+def run_record_digest(record):
+    body = {key: value for key, value in record.items() if key != "record_sha256"}
+    return sha256(json_bytes(body, sort_keys=True))
+
+
+def observation_binding_digest(record):
+    # The observation binds the run body and artifact index. Omit the
+    # observation's own digest to avoid a circular dependency.
+    artifacts = [
+        {key: value for key, value in item.items() if key != "sha256"}
+        if item["type"] == "observation" else item
+        for item in record["artifacts"]
+    ]
+    return run_record_digest({**record, "artifacts": artifacts})
 
 
 @lru_cache

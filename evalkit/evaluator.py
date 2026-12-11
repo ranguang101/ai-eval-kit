@@ -1,6 +1,9 @@
 """Evaluate independently specified checks against digest-bound observations."""
 
-from .contracts import ProtocolError, decode_json, path_within, publish_json, read_spec, sha256, validate
+from .contracts import (
+    ProtocolError, decode_json, observation_binding_digest, path_within,
+    publish_json, read_spec, run_record_digest, sha256, validate,
+)
 from .runner import ALIGNMENT_KEYS, safe_output
 
 STATUSES = ("PASS", "FAIL", "INCONCLUSIVE", "N/A")
@@ -48,6 +51,8 @@ def _evidence(run_path, run):
         for key in ("run_id", "case_id", "spec_sha256", "target_revision", "input_sha256", "target_exit_code")
     ):
         raise ProtocolError("Observation does not match run identity, case, version, input or exit code")
+    if observation.get("run_binding_sha256") != observation_binding_digest(run):
+        raise ProtocolError("Observation binding digest does not match the run record")
     if observation_artifact["coverage"] == "full" and observation.get("execution_status") != "COMPLETED":
         raise ProtocolError("Full observation must describe a completed target execution")
     return source_artifact, source.decode("utf-8").splitlines(), observation_artifact, observation
@@ -156,8 +161,11 @@ def _finish(result, status, observed, expected, refs=(), missing=()):
 def evaluate(spec_path, run_path, out=None):
     run_path = run_path.resolve()
     spec, spec_digest = read_spec(spec_path)
-    run = decode_json(run_path.read_bytes())
+    run_bytes = run_path.read_bytes()
+    run = decode_json(run_bytes)
     validate("run_record", run)
+    if run["record_sha256"] != run_record_digest(run):
+        raise ProtocolError("Run record digest mismatch")
     case = spec["cases"].get(run["case_id"])
     if case is None:
         raise ProtocolError("Run case is absent from the Spec")
@@ -187,6 +195,7 @@ def evaluate(spec_path, run_path, out=None):
         }
     result = {
         **{key: run[key] for key in ALIGNMENT_KEYS},
+        "run_sha256": sha256(run_bytes),
         "overall_status": summarize(checks), "target_exit_code": run["target_exit_code"], "checks": checks,
         "must_have_counts": counts["must_have"], "nice_to_have_counts": counts["nice_to_have"],
         "first_observable_divergence": divergence,
