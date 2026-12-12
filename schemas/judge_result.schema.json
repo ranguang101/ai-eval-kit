@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "spec_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "evidence_bundle_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "judge": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "const": "judge"
+        },
+        "host": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "host_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_identity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "identity_source": {
+          "enum": [
+            "host_observed",
+            "self_reported"
+          ]
+        },
+        "isolation_mode": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "session_reset": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "environment_reset": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "cache_used": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "execution_mode": {
+          "enum": [
+            "fresh",
+            "replay"
+          ]
+        }
+      },
+      "required": [
+        "role",
+        "host",
+        "host_version",
+        "model_identity",
+        "session_id",
+        "identity_source",
+        "isolation_mode",
+        "session_reset",
+        "environment_reset",
+        "cache_used",
+        "execution_mode"
+      ],
+      "additionalProperties": false
+    },
+    "run_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "eval_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "receipt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "overall_status": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "INCONCLUSIVE",
+        "NO_APPLICABLE_CHECKS"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hard_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "INCONCLUSIVE",
+                  "N/A"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "judge_status": {
+            "enum": [
+              "PASS",
+              "FAIL"
+            ]
+          },
+          "effective_status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "INCONCLUSIVE",
+              "N/A"
+            ]
+          },
+          "disagreement": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "check_id",
+          "hard_status",
+          "judge_status",
+          "effective_status",
+          "disagreement",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "case_id",
+    "spec_sha256",
+    "run_id",
+    "request_sha256",
+    "evidence_bundle_sha256",
+    "judge",
+    "run_sha256",
+    "eval_sha256",
+    "receipt_sha256",
+    "overall_status",
+    "checks"
+  ],
+  "additionalProperties": false
+}

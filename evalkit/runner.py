@@ -91,8 +91,10 @@ def _target_environment(run_dir):
     return environment
 
 
-def execute(args):
+def execute(args, *, parent_run_id=None, expected_spec_sha256=None):
     spec, spec_digest = read_spec(args.spec)
+    if expected_spec_sha256 is not None and spec_digest != expected_spec_sha256:
+        raise ProtocolError("Spec changed before replay started")
     case = spec["cases"].get(args.case)
     if case is None:
         raise ProtocolError(f"Unknown case: {args.case}")
@@ -111,10 +113,10 @@ def execute(args):
         lock_name = f".{lease.name}.evalkit-lock"
         if any(path.name != lock_name for path in run_dir.iterdir()):
             raise ProtocolError(f"Run directory must be empty: {run_dir}")
-        return _execute_in_dir(args, spec, spec_digest, case, adapter, root, source, run_dir)
+        return _execute_in_dir(args, spec, spec_digest, case, adapter, root, source, run_dir, parent_run_id)
 
 
-def _execute_in_dir(args, spec, spec_digest, case, adapter, root, source, run_dir):
+def _execute_in_dir(args, spec, spec_digest, case, adapter, root, source, run_dir, parent_run_id):
     target = spec["target"]
     before = source_state(root)
     revision, git_status, _, _ = before
@@ -189,6 +191,8 @@ def _execute_in_dir(args, spec, spec_digest, case, adapter, root, source, run_di
             "started_at": started_at, "ended_at": ended_at, "duration_ms": duration_ms,
         },
     }
+    if parent_run_id is not None:
+        result["parent_run_id"] = parent_run_id
     observation["run_binding_sha256"] = observation_binding_digest(result)
     observation_bytes = json_bytes(observation) + b"\n"
     observed.write_bytes(observation_bytes)

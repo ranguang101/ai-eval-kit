@@ -91,9 +91,10 @@ def read_spec(path):
     spec = decode_json(raw)
     validate("spec", spec)
     for case in spec["cases"].values():
-        identifiers = [check["check_id"] for check in case["checks"]]
-        if len(identifiers) != len(set(identifiers)):
-            raise ProtocolError("Duplicate check_id in case")
+        for checks in (case["checks"], case.get("semantic_checks", [])):
+            identifiers = [check["check_id"] for check in checks]
+            if len(identifiers) != len(set(identifiers)):
+                raise ProtocolError("Duplicate check_id in case")
     return spec, sha256(raw)
 
 
@@ -121,19 +122,24 @@ def exclusive_path(path):
         lock.unlink()
 
 
-def publish_json(path, name, data):
+def publish_bytes(path, data, check=None):
     with exclusive_path(path):
         temporary = None
         try:
             with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
                 temporary = Path(stream.name)
-                stream.write(json_bytes(data) + b"\n")
+                stream.write(data)
                 stream.flush()
                 os.fsync(stream.fileno())
-            validate(name, decode_json(temporary.read_bytes()))
+            if check is not None:
+                check(temporary.read_bytes())
             if os.path.lexists(path):
                 raise ProtocolError(f"Refusing to overwrite {path}")
             os.replace(temporary, path)
         finally:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)
+
+
+def publish_json(path, name, data):
+    publish_bytes(path, json_bytes(data) + b"\n", lambda raw: validate(name, decode_json(raw)))

@@ -77,6 +77,24 @@
               "type": "boolean"
             }
           },
+          "semantic_checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["check_id", "clause", "evidence"],
+              "properties": {
+                "check_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"},
+                "clause": {"type": "string", "pattern": "\\S"},
+                "evidence": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {"enum": ["source", "observation"]}
+                }
+              },
+              "additionalProperties": false
+            }
+          },
           "checks": {
             "type": "array",
             "items": {

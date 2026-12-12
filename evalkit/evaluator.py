@@ -20,7 +20,7 @@ def summarize(checks):
     return "PASS" if required else "NO_APPLICABLE_CHECKS"
 
 
-def _evidence(run_path, run):
+def load_evidence(run_path, run):
     selected = {}
     seen = set()
     for artifact in run["artifacts"]:
@@ -158,14 +158,19 @@ def _finish(result, status, observed, expected, refs=(), missing=()):
     return result
 
 
-def evaluate(spec_path, run_path, out=None):
-    run_path = run_path.resolve()
-    spec, spec_digest = read_spec(spec_path)
+def read_run(run_path):
     run_bytes = run_path.read_bytes()
     run = decode_json(run_bytes)
     validate("run_record", run)
     if run["record_sha256"] != run_record_digest(run):
         raise ProtocolError("Run record digest mismatch")
+    return run, sha256(run_bytes)
+
+
+def evaluate(spec_path, run_path, out=None):
+    run_path = run_path.resolve()
+    spec, spec_digest = read_spec(spec_path)
+    run, run_digest = read_run(run_path)
     case = spec["cases"].get(run["case_id"])
     if case is None:
         raise ProtocolError("Run case is absent from the Spec")
@@ -178,7 +183,7 @@ def evaluate(spec_path, run_path, out=None):
         if run[key] != expected:
             raise ProtocolError(f"Run and Spec disagree on {key}")
 
-    evidence = _evidence(run_path, run)
+    evidence = load_evidence(run_path, run)
     checks = [_check(check, case, evidence) for check in case["checks"]]
     counts = {
         tier: {status: sum(check["tier"] == tier and check["status"] == status for check in checks)
@@ -195,11 +200,13 @@ def evaluate(spec_path, run_path, out=None):
         }
     result = {
         **{key: run[key] for key in ALIGNMENT_KEYS},
-        "run_sha256": sha256(run_bytes),
+        "run_sha256": run_digest,
         "overall_status": summarize(checks), "target_exit_code": run["target_exit_code"], "checks": checks,
         "must_have_counts": counts["must_have"], "nice_to_have_counts": counts["nice_to_have"],
         "first_observable_divergence": divergence,
     }
+    if "parent_run_id" in run:
+        result["parent_run_id"] = run["parent_run_id"]
     destination = safe_output(out if out is not None else run_path.with_name("eval.json"))
     publish_json(destination, "eval_result", result)
     return result
