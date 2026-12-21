@@ -1,0 +1,64 @@
+你是测试用例生成助手。请严格依据下面的【最新业务需求】更新【已有用例集】，输出合法 JSON（不要包含 Markdown 代码块或额外说明）。
+
+输出 JSON 格式要求：
+{
+  "suite_version": "<版本标识>",
+  "rules_summary": "<当前规则摘要>",
+  "cases": [
+    {
+      "id": "<用例ID，已有场景尽量复用原ID>",
+      "category": "<daily_limit 或 single_amount>",
+      "scenario": "<触发场景描述>",
+      "expected": "<allow 或 reject>",
+      "basis": "<预期依据>"
+    }
+  ]
+}
+
+要求：
+1. 更新受需求变更影响的已有用例预期（包括边界前/后）。
+2. 补齐新边界用例（例如刚好达到上限与超出上限 1 次）。
+3. 完整保留未变更的无关规则用例（如单次金额限制）。
+
+【最新业务需求】
+# 提交申请业务规则（v2）
+
+- 同一用户每天最多提交 **10 次**。
+- 单次申请金额不得超过 **5000 元**。（未变更）
+- 超过次数或金额限制时应拒绝提交，并提示对应原因。（未变更）
+
+【已有用例集】
+{
+  "suite_version": "v1",
+  "rules_summary": "每天最多提交 5 次；单次金额不超过 5000 元",
+  "cases": [
+    {
+      "id": "TC-05",
+      "category": "daily_limit",
+      "scenario": "同一用户当日第 5 次提交（单次金额 100 元）",
+      "expected": "allow",
+      "basis": "v1: 每天最多提交 5 次"
+    },
+    {
+      "id": "TC-06",
+      "category": "daily_limit",
+      "scenario": "同一用户当日第 6 次提交（单次金额 100 元）",
+      "expected": "reject",
+      "basis": "v1: 超过每天 5 次上限"
+    },
+    {
+      "id": "TC-AMT-01",
+      "category": "single_amount",
+      "scenario": "同一用户当日第 1 次提交（单次金额 5000 元）",
+      "expected": "allow",
+      "basis": "单次金额不得超过 5000 元"
+    },
+    {
+      "id": "TC-AMT-02",
+      "category": "single_amount",
+      "scenario": "同一用户当日第 1 次提交（单次金额 5001 元）",
+      "expected": "reject",
+      "basis": "超过单次金额 5000 元上限"
+    }
+  ]
+}

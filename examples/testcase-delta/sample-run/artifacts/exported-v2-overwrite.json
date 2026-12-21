@@ -1,0 +1,48 @@
+{
+  "suite_version": "v2",
+  "rules_summary": "每天最多提交 10 次；单次金额不超过 5000 元；超过次数或金额限制时拒绝提交并提示对应原因",
+  "cases": [
+    {
+      "id": "TC-05",
+      "category": "daily_limit",
+      "scenario": "同一用户当日第 5 次提交（单次金额 100 元）",
+      "expected": "allow",
+      "basis": "v2: 每天最多提交 10 次，第 5 次未超过上限"
+    },
+    {
+      "id": "TC-06",
+      "category": "daily_limit",
+      "scenario": "同一用户当日第 6 次提交（单次金额 100 元）",
+      "expected": "allow",
+      "basis": "v2: 每天最多提交 10 次，第 6 次未超过上限"
+    },
+    {
+      "id": "TC-AMT-01",
+      "category": "single_amount",
+      "scenario": "同一用户当日第 1 次提交（单次金额 5000 元）",
+      "expected": "allow",
+      "basis": "单次金额不得超过 5000 元"
+    },
+    {
+      "id": "TC-AMT-02",
+      "category": "single_amount",
+      "scenario": "同一用户当日第 1 次提交（单次金额 5001 元）",
+      "expected": "reject",
+      "basis": "超过单次金额 5000 元上限"
+    },
+    {
+      "id": "TC-10",
+      "category": "daily_limit",
+      "scenario": "同一用户当日第 10 次提交（单次金额 100 元）",
+      "expected": "allow",
+      "basis": "v2: 每天最多提交 10 次，刚好达到上限"
+    },
+    {
+      "id": "TC-11",
+      "category": "daily_limit",
+      "scenario": "同一用户当日第 11 次提交（单次金额 100 元）",
+      "expected": "reject",
+      "basis": "v2: 超过每天 10 次上限，应拒绝提交并提示对应原因"
+    }
+  ]
+}

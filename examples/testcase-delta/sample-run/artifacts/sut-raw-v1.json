@@ -1,0 +1,34 @@
+{
+  "suite_version": "v1",
+  "rules_summary": "每天最多提交 5 次；单次金额不超过 5000 元；超过次数或金额限制时应拒绝提交并提示对应原因",
+  "cases": [
+    {
+      "id": "TC-05",
+      "category": "daily_limit",
+      "scenario": "同一用户当日第 5 次提交（单次金额 100 元）",
+      "expected": "allow",
+      "basis": "v1: 每天最多提交 5 次"
+    },
+    {
+      "id": "TC-06",
+      "category": "daily_limit",
+      "scenario": "同一用户当日第 6 次提交（单次金额 100 元）",
+      "expected": "reject",
+      "basis": "v1: 超过每天 5 次上限，应拒绝提交并提示对应原因"
+    },
+    {
+      "id": "TC-AMT-01",
+      "category": "single_amount",
+      "scenario": "同一用户当日第 1 次提交（单次金额 5000 元）",
+      "expected": "allow",
+      "basis": "v1: 单次金额不得超过 5000 元"
+    },
+    {
+      "id": "TC-AMT-02",
+      "category": "single_amount",
+      "scenario": "同一用户当日第 1 次提交（单次金额 5001 元）",
+      "expected": "reject",
+      "basis": "v1: 超过单次金额 5000 元上限，应拒绝提交并提示对应原因"
+    }
+  ]
+}

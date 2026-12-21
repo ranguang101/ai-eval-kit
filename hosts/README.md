@@ -1,18 +1,36 @@
-# 宿主接入（P01 专家团 v2 + 旧版离线 CLI 兼容）
+# 宿主接入（日常诊断版 v1.2）
 
-[Antigravity](antigravity/SKILL.md) 和 [Codex](codex/SKILL.md) 共享同一套 **P01 专家团 v2 任务级规范**（四类扁平交付、物理时序隔离独立复核、AI↔Code 三层归因与只读红线）及旧版 `evalkit` 离线 CLI 协议。两份指引均在仓内阅读，禁止未经授权全局安装。
+[Antigravity](antigravity/SKILL.md) 与 [Codex](codex/SKILL.md) 共享同一套**日常诊断流程**（默认一次委托、带回一份 `04-report.md`；主测先留初判 → 一次派发独立复核 → 交稿后对照；无需实验材料、审计脚本或旧回放环境）。
 
-## 推荐模式：P01 专家团 v2（跨项目开箱即用）
+## 如何单独带走到其他电脑或项目
 
-1. 用 `scripts/prep_sandbox.py` 为待测本地项目生成剥离 `.git`/`tests/` 的只读副本与初始树哈希清单；
-2. 依据 `templates/dispatch-prompt-single.md`（单次深度诊断）或 `templates/dispatch-prompt-ab.md`（原生 vs 专家团同预算对照）构造委托词；
-3. 在 Antigravity 或 Codex 新干净窗口中指定加载对应 `SKILL.md` 执行；亦支持**跨宿主异构盲审**（例如主测用 Antigravity，独立复核用 Codex 读取 `01-plan.json` 与 `02-runs/`，零耦合交接）；
-4. 交付封存后，用 `scripts/audit_session.py` 自动核验只读副本完整性、`SHA256SUMS.txt`、越界读取、独立复核物理时序隔离与 Token 分账（支持 Antigravity `transcript.jsonl` 自动审计）。
+只拷贝以下文件即可独立开测（保留相对目录结构，不需要 Python 包安装，也不需要 `scripts/`、`experiments/` 或 `evalkit/`）：
 
-## 接入其他宿主（DeepSeek / Claude Code 等）
+```text
+hosts/
+  README.md
+  antigravity/SKILL.md
+  codex/SKILL.md
+templates/
+  dispatch-prompt-single.md
+  diagnostic-report.md
+examples/
+  testcase-delta/            # 可选：首次试用验证用公开示例
+```
 
-在 `hosts/<宿主名>/SKILL.md` 沿用上述模板，替换宿主名、子会话隔离说明与示例。核心判断完全依托可读文件与纯标准库脚本，不绑定特定聊天窗口或桥接工具。
+## 快速开测
 
-## 兼容模式：旧版 `evalkit` 离线回放 CLI
+1. 在 Antigravity 或 Codex 中打开**全新干净**会话。
+2. 复制 [单次委托模板](../templates/dispatch-prompt-single.md)，填入待测项目路径与一个业务问题（样本可选），并指向对应的 `hosts/antigravity/SKILL.md` 或 `hosts/codex/SKILL.md`。
+3. 完成后直接到指定输出目录取回 **`04-report.md`**（关键原件在同级 `artifacts/` 中，由报告用相对路径直链）。
 
-需要针对固定离线 Spec 做回放与 HTML 审阅时，仍按[跨宿主对比](../README.md#跨宿主对比)执行 `evalkit run / evaluate / report`，保留完整运行目录与十项宿主身份参数。
+## 接入其他宿主
+
+新建 `hosts/<宿主名>/SKILL.md`，沿用同样的五步流程与证据红线，仅替换该宿主“新会话隔离代入 / 一次派发复核”的操作说明即可。
+
+## 旧版实验与离线回放入口
+
+以下入口**仅在完整仓库内可用**，与日常诊断版分开维护、不混用交稿顺序：
+
+- 旧版 P01 v2 对照实验与审计脚本（保留“复核先落盘 → 主测再写初判”顺序）：见完整仓内 `experiments/README.md`、`templates/dispatch-prompt-ab.md`、`scripts/prep_sandbox.py`、`scripts/audit_session.py`。
+- 旧版离线 Spec 回放 CLI：见完整仓内 `README.md`（“旧版离线回放 CLI”小节）与 `evalkit/`。

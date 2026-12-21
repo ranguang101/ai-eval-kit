@@ -1,6 +1,6 @@
 # A/B 同预算背靠背对照委托模板（原生测试者 vs 专家团 v2）
 
-> 用法：由组织者/独立保管人使用。先用 `scripts/prep_sandbox.py` 为 A/B 组分别生成逐字节一致的只读副本，冻结隐藏参考集后，真随机抽签决定先 A 后 B 或先 B 后 A，**错峰串行**执行，并在双交稿封存后运行 `scripts/audit_session.py` 客观核账。
+> 用法：仅供 **P01 v2 旧版对照实验**使用，由组织者/独立保管人执行（保留“复核先落盘 → 主测再写初判”的旧交稿顺序，请勿与日常诊断版混用）。先用 `scripts/prep_sandbox.py` 为 A/B 组分别生成逐字节一致的只读副本，冻结隐藏参考集后，真随机抽签决定先 A 后 B 或先 B 后 A，**错峰串行**执行，并在双交稿封存后运行 `scripts/audit_session.py` 客观核账。详见 [experiments/README.md](../experiments/README.md)。
 
 ---
 
@@ -41,6 +41,7 @@
 - 严格禁令：同 A 组（严禁读取 A 组或保管人目录；不改源码/样本；不联网/不调付费 API；不输出准入裁决词）。
 
 三、专家团工作指引（B 组专属）
-请先只读并严格遵循：<本仓绝对路径>/hosts/<antigravity 或 codex>/SKILL.md
-按该指引产出 4 类精简材料（01-plan.json、02-runs/runs-index.json 及原件、03-decisions/ 先复核后初判、04-report.md）与 1 份总 SHA256SUMS.txt。
+请先只读并严格遵循：<本仓绝对路径>/experiments/hosts/<antigravity 或 codex>/SKILL.md
+按该旧版实验指引产出 4 类精简材料（01-plan.json、02-runs/runs-index.json 及原件、03-decisions/ 先复核后初判、04-report.md）与 1 份总 SHA256SUMS.txt。
+注意：本对照实验必须沿用“复核先落盘 → 主测再写初判”的旧顺序，不得误用日常诊断版（hosts/<宿主>/SKILL.md）的交稿顺序。
 ```
