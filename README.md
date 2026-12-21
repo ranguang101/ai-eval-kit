@@ -1,6 +1,32 @@
 # AI Eval Kit
 
-用独立 Spec 检查外部 CLI 的实际产物，再用单文件 HTML 复核差异。当前靶标覆盖公开离线指纹回放，生产模型链另行验证。
+面向本地源码可读专业智能体的极轻量评测与诊断工具包，包含两种模式：
+1. **P01 专家团模式（推荐，跨项目开箱即用）**：基于宿主任务级 Skill（[Antigravity](hosts/antigravity/SKILL.md) / [Codex](hosts/codex/SKILL.md)）+ 极薄纯标准库审计与沙箱脚本，采用“开放式深度探索 + `Target SUT` 隔离推演 + 物理时序隔离独立复核 + 4 类扁平证据交付”。
+2. **旧版离线 Spec 回放 CLI（向后兼容）**：用独立 Spec 检查外部 CLI 的实际产物，再用单文件 HTML 复核差异。
+
+## P01 专家团快速上手（任意新 PC 1 分钟开测）
+
+仅需 Python 3.11+（`scripts/` 下脚本**零第三方依赖**，仅用 Python 标准库）：
+
+```powershell
+# 1. 为待测本地项目生成剥离 .git / tests 的只读沙箱副本与初始哈希清单
+python -X utf8 -B scripts/prep_sandbox.py --source <待测项目路径> --dest <沙箱目录>/target-readonly --readonly --manifest <沙箱目录>/sandbox-manifest.json
+
+# 2. 在全新干净的 Antigravity / Codex 窗口中，套用 templates/dispatch-prompt-single.md（或 dispatch-prompt-ab.md）
+#    并指定加载 hosts/antigravity/SKILL.md 或 hosts/codex/SKILL.md 执行独立测试。
+
+# 3. 测后一键核验只读副本未被篡改
+python -X utf8 -B scripts/prep_sandbox.py --verify --dest <沙箱目录>/target-readonly --manifest <沙箱目录>/sandbox-manifest.json
+
+# 4. 一键审计底层会话日志（模型一致 / 0 越界读 / 独立复核先于初判落盘 / SHA256SUMS / 测试者与 Target SUT Token 分账）
+python -X utf8 -B scripts/audit_session.py --conv-id <主窗会话ID> --allowed-dir <沙箱目录> --output-dir <沙箱目录>/output --out <审计结果>.json
+```
+
+详见 [宿主接入指南](hosts/README.md)、[单次委托模板](templates/dispatch-prompt-single.md) 与 [A/B 对照模板](templates/dispatch-prompt-ab.md)。
+
+---
+
+## 旧版离线回放架构（向后兼容）
 
 ```text
 Codex / Antigravity / 其他宿主
